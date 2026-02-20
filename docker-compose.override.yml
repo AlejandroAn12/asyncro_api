@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      target: development
+    command: npm run start:dev  # Activa el modo watch
+    volumes:
+      - .:/usr/src/app         # Sincroniza código local
+      - /usr/src/app/node_modules # Protege node_modules internos
+    environment:
+      NODE_ENV: development
+
+  db:
+    ports:
+      - "5432:5432" # Exponemos el puerto solo en desarrollo para usar DBeaver o TablePlus

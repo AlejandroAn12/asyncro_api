@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: asyncro_db_prod
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data_prod:/var/lib/postgresql/data
+
+  api:
+    build: 
+      context: .
+      target: production
+    container_name: asyncro_api_prod
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}?schema=public"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data_prod:
+# version: '3.8'
+
+# services:
+#   # Servicio de Base de Datos
+#   db:
+#     image: postgres:15-alpine
+#     container_name: nestjs_db
+#     restart: always
+#     environment:
+#       POSTGRES_USER: user_admin
+#       POSTGRES_PASSWORD: asyncro
+#       POSTGRES_DB: asyncro_db
+#     healthcheck:
+#       test: ["CMD-SHELL", "pg_isready -U user_admin -d asyncro_db"]
+#       interval: 5s
+#       timeout: 5s
+#       retries: 5
+#     ports:
+#       - "5432:5432"
+#     volumes:
+#       - postgres_data:/var/lib/postgresql/data
+
+#   # Servicio de la Aplicación NestJS
+#   api:
+#     build: .
+#     container_name: asyncro_api
+#     restart: always
+#     ports:
+#       - "3000:3000"
+#     # MOVIDO: Los volúmenes deben ir en el servicio que ejecuta el código
+#     volumes:
+#       - .:/usr/src/app
+#       - /usr/src/app/node_modules
+#     environment:
+#       DATABASE_URL: "postgresql://user_admin:asyncro@db:5432/asyncro_db?schema=public"
+#     # CORREGIDO: 'command' va al mismo nivel que 'environment', no dentro.
+#     command: npm run start:dev 
+#     depends_on:
+#       db:
+#         condition: service_healthy
+
+# volumes:
+#   postgres_data:
